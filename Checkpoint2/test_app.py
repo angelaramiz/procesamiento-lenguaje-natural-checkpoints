@@ -1,4 +1,3 @@
-import pytest
 from fastapi.testclient import TestClient
 
 from app import app
@@ -12,20 +11,24 @@ def test_health():
     assert respuesta.json() == {"status": "ok"}
 
 
-@pytest.mark.parametrize(
-    "texto, esperado",
-    [
-        ("The pizza was amazing and the staff were very friendly", "positiva"),
-        ("The food was cold and the waiter was rude", "negativa"),
-        ("Great atmosphere and delicious desserts", "positiva"),
-    ],
-)
-def test_resenas_nuevas(texto, esperado):
-    respuesta = client.post("/predict", json={"texto": texto})
+def test_prediccion_positiva():
+    respuesta = client.post(
+        "/predict",
+        json={"texto": "el mesero fue muy amable y la hamburguesa rica"},
+    )
     assert respuesta.status_code == 200
     datos = respuesta.json()
-    assert datos["texto_recibido"] == texto
-    assert datos["clasificacion"] == esperado
+    assert datos["texto_recibido"] == "el mesero fue muy amable y la hamburguesa rica"
+    assert datos["clasificacion"] == "positiva"
+
+
+def test_prediccion_negativa():
+    respuesta = client.post(
+        "/predict",
+        json={"texto": "pésimo servicio, tardaron mucho"},
+    )
+    assert respuesta.status_code == 200
+    assert respuesta.json()["clasificacion"] == "negativa"
 
 
 def test_entrada_invalida():

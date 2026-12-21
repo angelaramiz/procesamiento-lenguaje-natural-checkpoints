@@ -4,7 +4,7 @@ import joblib
 
 app = FastAPI()
 # Cargar el pipeline entrenado
-pipeline = joblib.load('pipeline_reseñas_v2.pkl')
+pipeline = joblib.load('pipeline_reseñas.pkl')
 
 
 class Entrada(BaseModel):
